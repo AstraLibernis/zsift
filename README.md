@@ -126,6 +126,7 @@ The in-memory parsers are zero-allocation and share `Options` / `Field` / `Error
 | Multi-core, typed | `zsift.parallel.forEachRow(R, …)` | slice | RFC-4180 strict | `R` = `reader(T)` / `readerWide(T, n)`; header read once, its column map shared by every worker (v0.4) |
 | Multi-core, records | `zsift.parallel.forEachRecord` | slice | RFC-4180 strict | a `Record` per record; `parallel.splitHeader` captures a `Header` once for `get(name)` (v0.4) |
 | Multi-core, auto | `zsift.parallel.parseReader` | `*std.Io.Reader` | RFC-4180 strict | loads known-size input (≤ 1 GiB) and parses it multi-core; unknown size streams serially (v0.4) |
+| Multi-core, any size | `zsift.file.forEachFieldFile` | `std.Io.File` | RFC-4180 strict | each worker streams its own byte range through its own window (bounded memory, one pass); range starts are speculative and checked by the strict parser, falling back to the exact serial parse if any range fails. 1.3 GB: 255 ms on 8 workers vs 904 ms one-core streaming and 529 ms load-then-parse (512 KiB windows = half the L2; see `src/core/file.zig`) |
 
 ```zig
 const zsift = @import("zsift");

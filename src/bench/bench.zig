@@ -26,9 +26,7 @@ const MemReader = @import("memreader.zig").MemReader;
 /// Monotonic nanoseconds. Linux-only by design (this is a benchmark, and all
 /// numbers are machine-specific anyway). Isolated here so it is easy to swap.
 fn nanoTime() u64 {
-    var ts: std.os.linux.timespec = undefined;
-    _ = std.os.linux.clock_gettime(.MONOTONIC, &ts);
-    return @as(u64, @intCast(ts.sec)) * std.time.ns_per_s + @as(u64, @intCast(ts.nsec));
+    return @intCast(std.Io.Clock.awake.now(std.Io.Threaded.global_single_threaded.io()).nanoseconds); // zsnag:ok monotonic, >= 0
 }
 
 /// Shared typed-row schema for the honest end-to-end benchmark: `csv.reader(TypedRow)`
