@@ -81,6 +81,8 @@ pub const classify = struct {
     /// end-of-chunk in-quote state into `carry` (0 or ~0).
     inline fn quoteBitsAndInside(v: Vec, quote: u8, carry: *u64) struct { quotes: u64, inside: u64 } {
         const quote_bits: u64 = @bitCast(v == @as(Vec, @splat(quote)));
+        // No quote in the chunk: the in-quote state is just the carry (skip the scan).
+        if (quote_bits == 0) return .{ .quotes = 0, .inside = carry.* };
         const inside = prefixXor(quote_bits) ^ carry.*;
         carry.* = @bitCast(@as(i64, @bitCast(inside)) >> 63);
         return .{ .quotes = quote_bits, .inside = inside };
