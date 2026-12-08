@@ -69,14 +69,17 @@ pub const Mode = enum { parallel, serial, serial_fallback };
 
 pub const FileError = stream.StreamError || std.Io.Cancelable || error{BadWorkerCount};
 
-/// Push every field of `file` (`size` bytes) to `onField(ctxs[i], …)` on `ctxs.len`
-/// workers; `windows[i]` is worker i's read window (larger than the longest record) and
+/// Push every field of the file (`size` bytes) to `onField(ctxs[i], …)` on `ctxs.len`
+/// workers. `files[i]` is worker i's handle to it: open one per worker (the same handle
+/// repeated works, but Windows serializes I/O on one synchronous handle; measured with
+/// 8 workers, etiquette rust/exp03: 226 ms shared vs 150 ms one handle each).
+/// `windows[i]` is worker i's read window (larger than the longest record) and
 /// `scratches[i]` its unescape buffer (>= the longest field). Concatenating the sinks in
 /// index order gives the serial field sequence. `onReset(ctx)` must clear a sink: it is
 /// called on every sink before the serial fallback (which feeds `ctxs[0]` only).
 pub fn forEachFieldFile(
     io: std.Io,
-    file: std.Io.File,
+    files: []const std.Io.File,
     size: u64,
     opts: Options,
     windows: []const []u8,
@@ -87,7 +90,7 @@ pub fn forEachFieldFile(
 ) FileError!Mode {
     try opts.validate();
     const n = ctxs.len;
-    if (n == 0 or n > parallel.max_workers or windows.len != n or scratches.len != n) return error.BadWorkerCount;
+    if (n == 0 or n > parallel.max_workers or files.len != n or windows.len != n or scratches.len != n) return error.BadWorkerCount;
     const Ctx = std.meta.Elem(@TypeOf(ctxs));
     const Task = struct {
         fn parse(out: *?stream.StreamError, io_: std.Io, f: std.Io.File, a: u64, b: u64, win: []u8, scr: []u8, o: Options, ctx: Ctx) void {
@@ -107,7 +110,7 @@ pub fn forEachFieldFile(
         var ok = true;
         for (1..n) |i| {
             const cut: u64 = @intCast(@as(u128, size) * i / n); // zsnag:ok < size
-            const start = try startAfter(io, file, size, cut, windows[0], opts) orelse {
+            const start = try startAfter(io, files[0], size, cut, windows[0], opts) orelse {
                 ok = false; // no terminator within a window of the cut: go serial
                 break;
             };
@@ -117,7 +120,7 @@ pub fn forEachFieldFile(
             var errs: [parallel.max_workers]?stream.StreamError = @splat(null);
             {
                 var g: std.Io.Group = .init;
-                for (0..n) |i| g.async(io, Task.parse, .{ &errs[i], io, file, bounds[i], bounds[i + 1], windows[i], scratches[i], opts, ctxs[i] });
+                for (0..n) |i| g.async(io, Task.parse, .{ &errs[i], io, files[i], bounds[i], bounds[i + 1], windows[i], scratches[i], opts, ctxs[i] });
                 try g.await(io);
             }
             for (errs[0..n]) |e| if (e != null) {
@@ -129,7 +132,7 @@ pub fn forEachFieldFile(
     }
     // Serial, exact: the reference result and the reference error.
     var err: ?stream.StreamError = null;
-    Task.parse(&err, io, file, 0, size, windows[0], scratches[0], opts, ctxs[0]);
+    Task.parse(&err, io, files[0], 0, size, windows[0], scratches[0], opts, ctxs[0]);
     if (err) |e| return e;
     return if (n == 1) .serial else .serial_fallback;
 }

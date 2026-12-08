@@ -47,6 +47,19 @@ pub const StreamError = Error || error{
 /// resolving `\r\n` and deferring only a lone `\r` at the very end of the window
 /// (it may be a split `\r\n` completed by the next refill).
 pub fn completeRecordsLen(window: []const u8, opts: Options) usize {
+    // No quote in the window (most windows of most files): the last terminator is a
+    // record end, found from the back. One compare per chunk instead of the full
+    // classification (measured in etiquette rust/exp03 + zig/exp05).
+    if (@import("parallel.zig").countQuotes(window, opts.quote) == 0) {
+        const i = std.mem.findScalarLast(u8, window, '\n') orelse return completeRecordsLenScan(window, opts);
+        // A `\r` after the last `\n` may still end a record: leave that case to the scan.
+        if (std.mem.findScalarPos(u8, window, i + 1, '\r') != null) return completeRecordsLenScan(window, opts);
+        return i + 1;
+    }
+    return completeRecordsLenScan(window, opts);
+}
+
+fn completeRecordsLenScan(window: []const u8, opts: Options) usize {
     var carry: u64 = 0;
     var last: usize = 0;
     var base: usize = 0;

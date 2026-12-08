@@ -49,17 +49,21 @@ fn fileOf(io: std.Io, dir: std.Io.Dir, name: []const u8, n: usize, win: usize, m
     var ptrs: [8]*Collector = undefined;
     var wins: [8][]u8 = undefined;
     var scrs: [8][]u8 = undefined;
+    var files: [8]std.Io.File = undefined;
+    // Odd worker counts share one handle, even ones open one each: both must work.
     for (0..n) |i| {
         ptrs[i] = &cols[i];
         wins[i] = try testing.allocator.alloc(u8, win);
         scrs[i] = try testing.allocator.alloc(u8, win);
+        files[i] = if (n % 2 == 1 or i == 0) f else try dir.openFile(io, name, .{});
     }
     defer for (0..n) |i| {
         testing.allocator.free(wins[i]);
         testing.allocator.free(scrs[i]);
         cols[i].out.deinit(worker_alloc);
+        if (n % 2 == 0 and i > 0) files[i].close(io);
     };
-    mode.* = try csv.file.forEachFieldFile(io, f, size, .{}, wins[0..n], scrs[0..n], ptrs[0..n], Collector.on, Collector.reset);
+    mode.* = try csv.file.forEachFieldFile(io, files[0..n], size, .{}, wins[0..n], scrs[0..n], ptrs[0..n], Collector.on, Collector.reset);
     var all: std.ArrayList(u8) = .empty;
     for (cols[0..n]) |*c| {
         try testing.expect(!c.fail);
