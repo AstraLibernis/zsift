@@ -18,7 +18,7 @@
 //! start and checks it; this check is exact because the strict parser does it.)
 //!
 //! Window size is the tuning knob: a window that fits the core's L2 is parsed while the
-//! bytes the read just wrote are still in that cache (etiquette zig/exp05: 512 KiB-1 MiB fastest with a 1.25 MiB L2; 32 MiB 33% slower).
+//! bytes the read just wrote are still in that cache (provenance lab, zig/exp05: 512 KiB-1 MiB fastest with a 1.25 MiB L2; 32 MiB 33% slower).
 
 const std = @import("std");
 const types = @import("types.zig");
@@ -72,7 +72,7 @@ pub const FileError = stream.StreamError || std.Io.Cancelable || error{BadWorker
 /// Push every field of the file (`size` bytes) to `onField(ctxs[i], …)` on `ctxs.len`
 /// workers. `files[i]` is worker i's handle to it: open one per worker (the same handle
 /// repeated works, but Windows serializes I/O on one synchronous handle; measured with
-/// 8 workers, etiquette rust/exp03: 226 ms shared vs 150 ms one handle each).
+/// 8 workers, provenance lab, rust/exp03: 226 ms shared vs 150 ms one handle each).
 /// `windows[i]` is worker i's read window (larger than the longest record) and
 /// `scratches[i]` its unescape buffer (>= the longest field). Concatenating the sinks in
 /// index order gives the serial field sequence. `onReset(ctx)` must clear a sink: it is

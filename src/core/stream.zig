@@ -49,7 +49,7 @@ pub const StreamError = Error || error{
 pub fn completeRecordsLen(window: []const u8, opts: Options) usize {
     // No quote in the window (most windows of most files): the last terminator is a
     // record end, found from the back. One compare per chunk instead of the full
-    // classification (measured in etiquette rust/exp03 + zig/exp05).
+    // classification (measured in the provenance lab, rust/exp03 + zig/exp05).
     if (@import("parallel.zig").countQuotes(window, opts.quote) == 0) {
         const i = std.mem.findScalarLast(u8, window, '\n') orelse return completeRecordsLenScan(window, opts);
         // A `\r` after the last `\n` may still end a record: leave that case to the scan.
