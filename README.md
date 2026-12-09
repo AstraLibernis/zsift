@@ -25,7 +25,7 @@ workers (5–6.8 GB/s on an i7-1365U under WSL2), with typed rows and records in
 too. It now loads zarbor's training data **1.5–1.7× faster than zarbor's own all-core
 loader**, byte-identically. v0.4 also made the strict paths honest: a stray quote in an
 unquoted field used to merge every following field silently; it is now an
-`InvalidQuote` error. How it was built and measured: [ROADMAP-v0.4.md](ROADMAP-v0.4.md).
+`InvalidQuote` error. How it was built and measured: [docs/archive/ROADMAP-v0.4.md](docs/archive/ROADMAP-v0.4.md).
 
 **Where it fits (measured 2026-09-29): zsift is now faster than what uses it.** On the
 same large real files (18–45 MB), zsift alone parses at 6.5–8.4 GB/s multi-core, while zarbor, its one
@@ -374,7 +374,7 @@ repo) and write their reports beside it; unset, they say SKIPPED rather than pas
 longer used by anything here. Its source was lost when this project moved from Codeberg
 to GitHub because of Codeberg's anti-AI rules; the stripped binary is kept at
 [`bench/benchfence`](bench/benchfence) only as the record of how those numbers were made,
-and [`bench/BENCHFENCE.md`](bench/BENCHFENCE.md) documents what it did.
+and [`docs/archive/BENCHFENCE.md`](docs/archive/BENCHFENCE.md) documents what it did.
 
 ## Prior art surveyed (2026-06-30)
 

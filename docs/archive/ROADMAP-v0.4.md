@@ -1,5 +1,8 @@
 # zsift v0.4 — multi-core parsing (plan)
 
+> **Archived 2026-12-09.** Kept as it was, as the record; current status and version live in
+> the README only.
+
 **Status: complete — released as v0.4.0 (2026-09-29).** All milestones M0–M7 done; the current release is v0.5.0 (README). This page is the plan for
 the one piece of further work the README named: "multi-core parsing at safe record
 boundaries … done until a real workload asks for one." A real workload has asked:

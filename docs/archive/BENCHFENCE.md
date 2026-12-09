@@ -1,5 +1,8 @@
 # benchfence — what the vendored binary does
 
+> **Archived 2026-12-09.** Kept as it was, as the record; current status and version live in
+> the README only.
+
 > **An apology.** benchfence was my own tool, and its source code was lost when I migrated
 > my projects off Codeberg (because of Codeberg's anti-AI rules) on 2026-09-29. I'm sorry: it
 > was a real project, and the stripped binary in this folder is now the only copy. It still
@@ -14,7 +17,7 @@ numbers were made.
 
 Everything below was read from the binary itself (`--help`, `--probe`, its embedded strings,
 and one short gated run on 2026-09-29), plus how zsift drives it (`src/bench/drive.zig`).
-The exact build is in [`benchfence.version`](benchfence.version): 0.4.0-dev, commit `497fce0`,
+The exact build is in [`benchfence.version`](../../bench/benchfence.version): 0.4.0-dev, commit `497fce0`,
 static musl x86_64. Nothing here is from the lost source; where a detail could not be
 observed, it says so.
 
