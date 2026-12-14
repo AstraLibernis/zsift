@@ -371,9 +371,9 @@ repo) and write their reports beside it; unset, they say SKIPPED rather than pas
 
 **benchfence is retired** (2026-09-29). Numbers up to v0.3.1 were gated with it; it is no
 longer used by anything here. Its source was lost when this project moved from Codeberg
-to GitHub because of Codeberg's anti-AI rules; the stripped binary is kept at
-[`bench/benchfence`](bench/benchfence) only as the record of how those numbers were made,
-and [`bench/BENCHFENCE.md`](bench/BENCHFENCE.md) documents what it did.
+to GitHub because of Codeberg's anti-AI rules. The stripped binary is no longer in the tree
+(removed 2026-12-14: no build outputs in git); it stays in the history, and
+[`bench/BENCHFENCE.md`](bench/BENCHFENCE.md) says how to get it back and documents what it did.
 
 ## Prior art surveyed (2026-06-30)
 

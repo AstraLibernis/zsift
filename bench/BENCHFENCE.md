@@ -2,19 +2,28 @@
 
 > **An apology.** benchfence was my own tool, and its source code was lost when I migrated
 > my projects off Codeberg (because of Codeberg's anti-AI rules) on 2026-09-29. I'm sorry: it
-> was a real project, and the stripped binary in this folder is now the only copy. It still
+> was a real project, and the stripped binary is now the only copy. It still
 > works, but it can no longer be fixed, rebuilt, or ported. This page records what it does,
 > so the design survives even though the code did not. — AstraLibernis
 
 **Retired 2026-09-29.** zsift no longer runs benchfence. Without source it can't be
 debugged or fixed, and on WSL it rejected most samples (the cores rarely read as idle), so
 v0.4 measures with an in-repo alternating comparison instead (`zig build compare`, see the
-README's "Measuring" section). The binary stays here as the record of how the v0.1–v0.3.1
-numbers were made.
+README's "Measuring" section). The binary is kept, in the history, as the record of how the
+v0.1–v0.3.1 numbers were made.
+
+**Binary out of the tree (2026-12-14).** No build outputs are kept in git, so the binary and
+its version file were removed from the working tree; both stay in the history. To get them
+back: `git show 86c2efb:bench/benchfence > benchfence && chmod +x benchfence` (sha256
+`25d16c28...c2718`, in full 25d16c280cb2e38ca101776c3a9525ca38d38920a6c0fc19616e94a09e1c2718);
+the version file: `git show 86c2efb:bench/benchfence.version`. Its content, kept here:
+
+    benchfence 0.4.0-dev, commit 497fce0; source lost (Codeberg -> GitHub, 2026-09-29);
+    built with zig build release (static musl x86_64), stripped (~914K).
 
 Everything below was read from the binary itself (`--help`, `--probe`, its embedded strings,
 and one short gated run on 2026-09-29), plus how zsift drives it (`src/bench/drive.zig`).
-The exact build is in [`benchfence.version`](benchfence.version): 0.4.0-dev, commit `497fce0`,
+The exact build (the version file, above): 0.4.0-dev, commit `497fce0`,
 static musl x86_64. Nothing here is from the lost source; where a detail could not be
 observed, it says so.
 
