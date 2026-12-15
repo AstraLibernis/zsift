@@ -36,9 +36,7 @@ const Path = verify.Path;
 const window_len = 64 * 1024;
 
 fn nanoTime() u64 {
-    var ts: std.os.linux.timespec = undefined;
-    _ = std.os.linux.clock_gettime(.MONOTONIC, &ts);
-    return @as(u64, @intCast(ts.sec)) * std.time.ns_per_s + @as(u64, @intCast(ts.nsec));
+    return @intCast(std.Io.Clock.awake.now(std.Io.Threaded.global_single_threaded.io()).nanoseconds); // zsnag:ok monotonic, >= 0
 }
 
 const Sum = struct {

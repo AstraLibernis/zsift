@@ -1,5 +1,8 @@
 # benchfence — what the vendored binary does
 
+> **Archived 2026-12-09.** Kept as it was, as the record; current status and version live in
+> the README only.
+
 > **An apology.** benchfence was my own tool, and its source code was lost when I migrated
 > my projects off Codeberg (because of Codeberg's anti-AI rules) on 2026-09-29. I'm sorry: it
 > was a real project, and the stripped binary is now the only copy. It still

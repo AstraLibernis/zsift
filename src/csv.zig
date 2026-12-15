@@ -60,6 +60,9 @@ pub const classify = simd.classify;
 pub const parallel = @import("core/parallel.zig");
 
 pub const stream = @import("core/stream.zig");
+
+/// Multi-core parsing of a file of any size in bounded memory: `file.forEachFieldFile`.
+pub const file = @import("core/file.zig");
 pub const streamReader = stream.streamReader;
 pub const parseReader = stream.parseReader;
 pub const Strategy = stream.Strategy;
@@ -76,4 +79,5 @@ test {
     _ = @import("test/reader_test.zig");
     _ = @import("test/strict_test.zig");
     _ = @import("test/parallel_test.zig");
+    _ = @import("test/file_test.zig");
 }

@@ -41,7 +41,7 @@ fn digestSplit(input: []const u8, bounds: []const usize) !u64 {
 /// Random strict-RFC-4180 CSV: quoted fields with embedded newlines, CRLF and lone-CR
 /// terminators inside them, escaped quotes, long quoted fields, empty fields, and
 /// records ended by `\n`, `\r\n` or `\r`.
-fn genCsv(alloc: std.mem.Allocator, seed: u64, records: usize) ![]u8 {
+pub fn genCsv(alloc: std.mem.Allocator, seed: u64, records: usize) ![]u8 {
     var prng = std.Random.DefaultPrng.init(seed);
     const r = prng.random();
     var b: std.ArrayList(u8) = .empty;

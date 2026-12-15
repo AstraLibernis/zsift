@@ -25,7 +25,7 @@ workers (5–6.8 GB/s on an i7-1365U under WSL2), with typed rows and records in
 too. It now loads zarbor's training data **1.5–1.7× faster than zarbor's own all-core
 loader**, byte-identically. v0.4 also made the strict paths honest: a stray quote in an
 unquoted field used to merge every following field silently; it is now an
-`InvalidQuote` error. How it was built and measured: [ROADMAP-v0.4.md](ROADMAP-v0.4.md).
+`InvalidQuote` error. How it was built and measured: [docs/archive/ROADMAP-v0.4.md](docs/archive/ROADMAP-v0.4.md).
 
 **Where it fits (measured 2026-09-29): zsift is now faster than what uses it.** On the
 same large real files (18–45 MB), zsift alone parses at 6.5–8.4 GB/s multi-core, while zarbor, its one
@@ -126,6 +126,7 @@ The in-memory parsers are zero-allocation and share `Options` / `Field` / `Error
 | Multi-core, typed | `zsift.parallel.forEachRow(R, …)` | slice | RFC-4180 strict | `R` = `reader(T)` / `readerWide(T, n)`; header read once, its column map shared by every worker (v0.4) |
 | Multi-core, records | `zsift.parallel.forEachRecord` | slice | RFC-4180 strict | a `Record` per record; `parallel.splitHeader` captures a `Header` once for `get(name)` (v0.4) |
 | Multi-core, auto | `zsift.parallel.parseReader` | `*std.Io.Reader` | RFC-4180 strict | loads known-size input (≤ 1 GiB) and parses it multi-core; unknown size streams serially (v0.4) |
+| Multi-core, any size | `zsift.file.forEachFieldFile` | `std.Io.File` | RFC-4180 strict | each worker streams its own byte range through its own window (bounded memory, one pass); range starts are speculative and checked by the strict parser, falling back to the exact serial parse if any range fails. 1.3 GB: 188 ms on 8 workers (one file handle each, 512 KiB windows = half the L2) vs 840 ms one-core streaming and 522 ms load-then-parse; see `src/core/file.zig` |
 
 ```zig
 const zsift = @import("zsift");
@@ -373,7 +374,7 @@ repo) and write their reports beside it; unset, they say SKIPPED rather than pas
 longer used by anything here. Its source was lost when this project moved from Codeberg
 to GitHub because of Codeberg's anti-AI rules. The stripped binary is no longer in the tree
 (removed 2026-12-14: no build outputs in git); it stays in the history, and
-[`bench/BENCHFENCE.md`](bench/BENCHFENCE.md) says how to get it back and documents what it did.
+[`docs/archive/BENCHFENCE.md`](docs/archive/BENCHFENCE.md) says how to get it back and documents what it did.
 
 ## Prior art surveyed (2026-06-30)
 
