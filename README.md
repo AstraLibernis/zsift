@@ -249,9 +249,20 @@ corpus from `zig build gen-adversarial` and any real files you point it at.
 
 ```sh
 zig build test                             # unit tests
+zig build test-tsan                        # the unit tests under ThreadSanitizer (see below)
 zig build bench -Doptimize=ReleaseFast     # throughput benchmark
 zig build experiment -Doptimize=ReleaseFast # method-selection bake-off (EXPERIMENTS.md)
 ```
+
+**test-tsan reports races that are not yet explained (open, 2026-12-15).** In the parallel tests,
+two workers' sinks are written at overlapping addresses: v0.5.0 (main before the file-ranges
+merge) in 7 of 20 runs of its sanitizer test binary, `parallel_test.zig`'s `Collector.on`; after
+the merge the new `file_test.zig` shows the same. `zig build test-tsan` caches a passing run, so
+one green run says little: run the binary in `.zig-cache` repeatedly. Each task gets its own sink
+(`ctxs[i]` in `parallel.zig`), so the likely cause is memory one round of a test frees and the
+next round's workers reuse, with the hand-off going through `std.Io.Threaded`'s futex waits,
+which the sanitizer does not see. Not confirmed; to settle before calling the parallel paths
+race-free.
 
 ## Source layout
 
