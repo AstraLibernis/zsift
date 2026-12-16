@@ -182,7 +182,7 @@ pub fn workersFor(len: usize, available: usize) usize {
     return @max(1, @min(available, len / min_bytes_per_worker));
 }
 
-/// Below this, workers cost more than they save (`zig build sweep`; see ROADMAP M4).
+/// Below this, workers cost more than they save (`zig build sweep`; see plans/zsift/archive/ROADMAP-v0.4.md, M4).
 pub const min_parallel_bytes: usize = 2 << 20;
 
 /// Smallest range worth giving a worker (same sweep).
