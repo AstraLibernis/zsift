@@ -254,15 +254,13 @@ zig build bench -Doptimize=ReleaseFast     # throughput benchmark
 zig build experiment -Doptimize=ReleaseFast # method-selection bake-off (EXPERIMENTS.md)
 ```
 
-**test-tsan reports races that are not yet explained (open, 2026-12-15).** In the parallel tests,
-two workers' sinks are written at overlapping addresses: v0.5.0 (main before the file-ranges
-merge) in 7 of 20 runs of its sanitizer test binary, `parallel_test.zig`'s `Collector.on`; after
-the merge the new `file_test.zig` shows the same. `zig build test-tsan` caches a passing run, so
-one green run says little: run the binary in `.zig-cache` repeatedly. Each task gets its own sink
-(`ctxs[i]` in `parallel.zig`), so the likely cause is memory one round of a test frees and the
-next round's workers reuse, with the hand-off going through `std.Io.Threaded`'s futex waits,
-which the sanitizer does not see. Not confirmed; to settle before calling the parallel paths
-race-free.
+**test-tsan's reports are a known ThreadSanitizer bug, patch in progress upstream (explained
+2026-12-17).** The races reported in `parallel_test.zig`'s and `file_test.zig`'s sinks are false:
+Zig 0.17.1's bundled libtsan (LLVM 22) does not intercept `mremap`, which Zig's page allocator uses
+to grow large buffers, so a moved buffer's old addresses keep another thread's history. With
+`mremap` made to fail the reports disappear. LLVM fixed it (llvm/llvm-project#230705, PR #230707,
+merged 2026-12-03); until a Zig release ships that fix, a report on a growing buffer is not a zsift
+race. Measured in provenance (lab/tsan, finding F47).
 
 ## Source layout
 
